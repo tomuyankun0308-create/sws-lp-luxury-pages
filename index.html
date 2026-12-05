@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon Web Studio — 美容サロンのためのWeb制作</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+
+    :root {
+      --bg-primary: #161514;
+      --bg-secondary: #1F1D1B;
+      --surface-card: #24221F;
+      --text-primary: #F2EFE9;
+      --text-secondary: #B3ACA3;
+      --text-muted: #807970;
+      --accent-primary: #C2A986;
+      --accent-hover: #D4BE9E;
+      --border-hairline: rgba(242, 239, 233, 0.14);
+      --font-serif: "Shippori Mincho", "Yu Mincho", serif;
+      --font-sans: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      --font-en: "Cormorant Garamond", Georgia, serif;
+      --radius: 2px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 300ms;
+      --dur-reveal: 850ms;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); font-size: 15px; line-height: 1.9; letter-spacing: 0.03em; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    .font-serif { font-family: var(--font-serif); }
+    .noise-overlay { display: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+    section { position: relative; padding: 128px 0; }
+    main > section:nth-of-type(even) { background: var(--bg-secondary); }
+    h2 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(24px, 2.5vw, 32px); line-height: 1.5; letter-spacing: 0.08em; }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .pull-up span { display: inline-block; opacity: 0; transform: translateY(16px); }
+    .pull-up.active span { animation: pullUpAnim var(--dur-reveal) var(--ease) forwards; }
+    @keyframes pullUpAnim { to { opacity: 1; transform: translateY(0); } }
+    /* Hero: centered type + framed photo on dark */
+    .hero { padding: 120px 0 128px; background: var(--bg-primary); }
+    .hero-center { text-align: center; }
+    .hero-title { font-family: var(--font-en); font-size: clamp(54px, 8vw, 96px); line-height: 1.04; letter-spacing: 0.02em; font-weight: 500; color: var(--text-primary); }
+    .hero-desc { color: var(--text-secondary); font-size: 15px; line-height: 1.9; margin-top: 36px; }
+    .hero-frame { max-width: 880px; margin: 72px auto 0; border: 1px solid var(--border-hairline); padding: 12px; border-radius: var(--radius); }
+    .hero-frame img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: 50% 25%; display: block; border-radius: 1px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 12px; background: var(--accent-primary); color: #161514; height: 52px; padding: 0 32px; border-radius: var(--radius); text-decoration: none; font-weight: 500; font-size: 14px; letter-spacing: 0.08em; margin-top: 36px; transition: background-color var(--dur-fast) var(--ease); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-icon { background: transparent; width: auto; height: auto; border-radius: 0; display: inline-flex; color: inherit; }
+    .about-box { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius); padding: 72px 32px; text-align: center; }
+    .label { font-family: var(--font-en); color: var(--accent-primary); text-transform: uppercase; font-size: 13px; font-weight: 500; letter-spacing: 0.22em; margin-bottom: 20px; display: block; }
+    .about-title { font-family: var(--font-serif); font-weight: 500; font-size: clamp(24px, 2.5vw, 32px); line-height: 1.5; letter-spacing: 0.08em; max-width: 900px; margin: 0 auto; }
+    .about-details { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; color: var(--text-secondary); font-size: 15px; }
+    .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; margin-top: 48px; }
+    .spec-card { background: var(--surface-card); border: 1px solid var(--border-hairline); padding: 32px; border-radius: var(--radius); height: 100%; display: flex; flex-direction: column; }
+    .spec-card h3 { font-family: var(--font-serif); font-size: 18px; font-weight: 500; line-height: 1.5; letter-spacing: 0.06em; margin-bottom: 20px; }
+    .spec-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .spec-list li { font-size: 14px; line-height: 1.7; color: var(--text-secondary); display: flex; gap: 0.5rem; }
+    .spec-list li::before { content: "✓"; color: var(--accent-primary); }
+    .work-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+    .work-card { border-radius: var(--radius); overflow: hidden; position: relative; background: var(--surface-card); }
+    .work-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 20%; display: block; transition: transform 700ms var(--ease); }
+    .work-card:hover img { transform: scale(1.03); }
+    .work-caption { position: static; padding: 12px 2px 0; background: transparent; font-size: 12px; line-height: 1.7; color: var(--text-secondary); }
+    .pricing-wrap { text-align: center; padding: 0; }
+    .price-tag { font-family: var(--font-en); font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; margin: 1rem 0; color: var(--text-primary); }
+    .price-tag span { font-size: 15px !important; font-weight: 400 !important; font-family: var(--font-sans); color: var(--text-secondary); }
+    .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin-top: 48px; }
+    .step-item { position: relative; }
+    .step-num { font-family: var(--font-en); font-size: 36px; font-weight: 500; color: var(--accent-primary); margin-bottom: 12px; }
+    .step-content h4 { margin-bottom: 6px; font-size: 16px; font-weight: 600; }
+    .step-content p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+    .faq-list { max-width: 800px; margin: 40px auto 0; }
+    .faq-item { margin-bottom: 0; border-bottom: 1px solid var(--border-hairline); padding: 24px 0; }
+    .faq-item:first-child { border-top: 1px solid var(--border-hairline); }
+    .faq-q { font-weight: 600; font-size: 15px; margin-bottom: 10px; display: block; }
+    .faq-a { font-size: 14px; color: var(--text-secondary); line-height: 1.9; }
+    .contact-section { text-align: center; padding: 128px 0; }
+    .contact-section h2 { font-size: clamp(24px, 2.5vw, 32px) !important; }
+    footer { background: var(--bg-secondary); padding: 32px 0; text-align: center; border-top: 1px solid var(--border-hairline); font-size: 12px; color: var(--text-muted); }
+    .no-wrap { white-space: nowrap; }
+    .br-pc { display: none; }
+    @media (min-width: 769px) { .br-pc { display: block; } }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-8 { margin-bottom: 2rem; }
+    .text-center { text-align: center; }
+    .italic { font-style: italic; }
+    @media (max-width: 768px) {
+      .container { padding: 0 20px; }
+      section { padding: 80px 0; }
+      .hero { padding: 72px 0 80px; }
+      .hero-frame { margin-top: 48px; padding: 8px; }
+      .about-box { padding: 44px 24px; }
+      .spec-card { padding: 24px; }
+      .specs-grid, .work-grid, .flow-steps { gap: 20px; }
+      .price-tag { font-size: 32px; }
+      .btn-primary { height: 48px; }
+      .contact-section { padding: 80px 0; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="noise-overlay"></div>
+
+<main>
+    <!-- 1. Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-center">
+          <div class="reveal">
+            <h1 class="hero-title pull-up">
+              <span>Salon</span><br>
+              <span>Web</span><br>
+              <span>Studio</span>
+            </h1>
+          </div>
+          <div class="reveal" style="transition-delay: 0.3s;">
+            <p class="hero-desc">
+              美容サロンのための、<br>
+              世界観まで整えるWeb制作。<br>
+              色・文字・写真・レイアウトまで、<br>
+              サロンらしく設計します。
+            </p>
+            <a href="#contact" class="btn-primary">
+              お問い合わせ
+              <span class="btn-icon">→</span>
+            </a>
+          </div>
+          <div class="hero-frame reveal" style="transition-delay: 0.2s;">
+            <img src="img/hero.jpg" alt="Head spa">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Service Overview -->
+    <section>
+      <div class="container">
+      <div class="about-box reveal">
+        <span class="label">1PAGE WEBSITE</span>
+        <h2 class="about-title">
+          1ページで、サロンの魅力と<br class="br-pc">
+          予約導線を整理。
+        </h2>
+        <p class="about-details" style="max-width: 600px; margin: 2rem auto;">
+          Instagramでは伝えきれない情報を、<br class="br-pc">
+          見やすく、予約しやすく整えます。
+        </p>
+        <div class="about-details font-serif">
+          <span>メニュー</span> / <span>料金</span> / <span>雰囲気</span> / <span>アクセス</span> / <span>予約方法</span>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 3. Specifications -->
+    <section>
+      <div class="container">
+      <div class="text-center mb-8 reveal">
+        <span class="label">Specifications</span>
+        <h2>仕様・含まれるもの</h2>
+      </div>
+      <div class="specs-grid">
+        <div class="spec-card reveal" style="transition-delay: 0.1s;">
+          <h3>構成・デザイン</h3>
+          <ul class="spec-list">
+            <li>最大6セクション（ヘッダー・フッターを除く）</li>
+            <li>PC・スマートフォン対応</li>
+            <li>サロンに合わせたオリジナルデザイン</li>
+          </ul>
+        </div>
+        <div class="spec-card reveal" style="transition-delay: 0.2s;">
+          <h3>コンテンツ調整</h3>
+          <ul class="spec-list">
+            <li>いただいた文章の整理・軽い書き直し</li>
+            <li>写真配置・見せ方の調整</li>
+            <li>LINE・Instagram・Hot Pepper など予約先への導線</li>
+          </ul>
+        </div>
+        <div class="spec-card reveal" style="transition-delay: 0.3s;">
+          <h3>技術・サポート</h3>
+          <ul class="spec-list">
+            <li>基本SEO・OGP・Favicon</li>
+            <li>公開・独自ドメイン接続サポート</li>
+            <li>修正2回</li>
+            <li>公開後14日間の不具合対応</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reveal text-center mt-8" style="margin-top: 2rem;">
+        <p style="font-size: 0.75rem; color: var(--text-secondary);">
+          ※追加セクション・追加機能は別料金です。<br>
+          ※外部サービス利用料・ドメイン取得費等は別途実費です。
+        </p>
+      </div>
+      </div>
+    </section>
+
+    <!-- 4. Examples -->
+    <section>
+      <div class="container">
+      <div class="text-center mb-8 reveal">
+        <span class="label">Sample Work</span>
+        <h2>制作例</h2>
+      </div>
+      <div class="work-grid">
+        <div class="work-card reveal">
+          <img src="img/work1.jpg" alt="Sample 1">
+          <div class="work-caption">Salon Web Studio の制作サンプル（実在のサロンではありません）</div>
+        </div>
+        <div class="work-card reveal" style="transition-delay: 0.2s;">
+          <img src="img/work2.jpg" alt="Sample 2">
+          <div class="work-caption">Salon Web Studio の制作サンプル（実在のサロンではありません）</div>
+        </div>
+        <div class="work-card reveal" style="transition-delay: 0.4s;">
+          <img src="img/work3.jpg" alt="Sample 3">
+          <div class="work-caption">Salon Web Studio の制作サンプル（実在のサロンではありません）</div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 5. Pricing -->
+    <section>
+      <div class="container">
+      <div class="pricing-wrap reveal">
+        <span class="label">Pricing</span>
+        <div class="price-tag">59,800<span style="font-size: 1.5rem; font-weight: 400;">円〜（税込）</span></div>
+        <p style="color: var(--text-secondary);">
+          お支払いは着手金50%、公開時に残りの50%
+        </p>
+      </div>
+      </div>
+    </section>
+
+    <!-- 6. Process -->
+    <section>
+      <div class="container">
+      <div class="text-center mb-8 reveal">
+        <span class="label">Flow</span>
+        <h2>制作の流れ</h2>
+      </div>
+      <div class="flow-steps">
+        <div class="step-item reveal">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h4>お申し込み</h4>
+          </div>
+        </div>
+        <div class="step-item reveal" style="transition-delay: 0.1s;">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h4>お支払い</h4>
+            <p>（通常の制作は着手金50%）</p>
+          </div>
+        </div>
+        <div class="step-item reveal" style="transition-delay: 0.2s;">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h4>ヒアリング・素材のご提出</h4>
+          </div>
+        </div>
+        <div class="step-item reveal" style="transition-delay: 0.3s;">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h4>デザイン・制作</h4>
+          </div>
+        </div>
+        <div class="step-item reveal" style="transition-delay: 0.4s;">
+          <div class="step-num">05</div>
+          <div class="step-content">
+            <h4>ご確認・修正2回まで</h4>
+          </div>
+        </div>
+        <div class="step-item reveal" style="transition-delay: 0.5s;">
+          <div class="step-num">06</div>
+          <div class="step-content">
+            <h4>公開</h4>
+            <p>（通常の制作は、残りの50%のお支払い後）</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal mt-8" style="margin-top: 4rem; font-size: 0.875rem; color: var(--text-secondary); max-width: 600px; margin-left: auto; margin-right: auto;">
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;">
+          <li>・公開後14日間は、技術的な不具合に対応します。</li>
+          <li>・制作は、入金確認・必要素材の受領・制作内容の確認がそろってから開始します。</li>
+          <li>・納期の目安は、開始から通常10〜14営業日です。</li>
+        </ul>
+      </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section>
+      <div class="container">
+      <div class="text-center mb-8 reveal">
+        <span class="label">FAQ</span>
+        <h2>よくある質問</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <span class="faq-q">Q. 文章もすべて作ってもらえますか？</span>
+          <p class="faq-a">A. いただいた文章の整理・軽い書き直しは基本料金に含みます。一からの文章制作・大量の原稿作成は別料金です。</p>
+        </div>
+        <div class="faq-item reveal">
+          <span class="faq-q">Q. 公開後はどこまでサポートしてもらえますか？</span>
+          <p class="faq-a">A. 公開後14日間、SWSの実装に関する表示崩れ・リンクミスなどの技術的不具合に対応します。新しい写真への更新・メニュー追加などは対象外です。</p>
+        </div>
+        <div class="faq-item reveal">
+          <span class="faq-q">Q. ドメインや外部サービスの費用は含まれますか？</span>
+          <p class="faq-a">A. ドメイン・サーバーは原則お客様名義・お客様負担です。取得・設定・接続をサポートします。外部サービスの料金は別途実費です。</p>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 8. Contact -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+      <div class="reveal">
+        <span class="label">Contact</span>
+        <h2 class="mb-8" style="font-size: clamp(2rem, 5vw, 4rem);">理想の世界観を、<br>かたちに。</h2>
+        <a href="#" class="btn-primary">
+          制作の相談をする
+          <span class="btn-icon">→</span>
+        </a>
+      </div>
+      </div>
+    </section>
+
+    <!-- 9. Footer -->
+    <footer>
+      <div class="container">
+        <p>© 2026 Salon Web Studio</p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Intersection Observer for reveal animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: "0px 0px -50px 0px"
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal, .pull-up').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Pull-up animation: staggered delays on the pre-marked spans (80ms steps)
+    document.querySelectorAll('.pull-up').forEach(el => {
+      el.querySelectorAll(':scope > span').forEach((span, i) => {
+        span.style.animationDelay = `${i * 0.1}s`;
+      });
+    });
+
+    // Smooth Scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const href = this.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
